@@ -27,11 +27,13 @@ button:disabled{opacity:.45;cursor:default}
 <!-- ============ 설정 화면 ============ -->
 <style>
 #setup{min-height:100%}
-.hero{background:var(--red);color:#fff;padding:clamp(28px,5vw,56px) max(5vw,16px) clamp(70px,9vw,110px);position:relative;overflow:hidden}
+.hero{background:var(--red);color:#fff;padding:clamp(28px,5vw,56px) max(5vw,16px) 64px;position:relative;overflow:hidden}
 .hero h1{font-size:clamp(38px,6vw,60px);max-width:1240px;margin:0 auto}
 .hero p{max-width:1240px;margin:10px auto 0;font-size:17px;opacity:.92}
-.deco{position:absolute;inset:auto 0 -40px 0;height:120px;pointer-events:none}
-.deco i{position:absolute;border-radius:50%;box-shadow:inset -6px -8px 0 rgba(0,0,0,.18),inset 5px 6px 0 rgba(255,255,255,.35);display:grid;place-items:center;font:400 22px "Do Hyeon";color:#2a0f1d}
+.deco{--k:1;position:relative;height:170px;max-width:1240px;margin:18px auto 0;pointer-events:none}
+@media(max-width:900px){.deco{--k:.78;height:140px}}@media(max-width:560px){.deco{--k:.58;height:110px}}
+.deco i{position:absolute;border-radius:50%;transform:translateX(-50%);box-shadow:inset -.12em -.16em 0 rgba(0,0,0,.18),inset .1em .12em 0 rgba(255,255,255,.4),0 .1em .25em rgba(80,0,30,.35);display:grid;place-items:center;font-family:"Jua","Do Hyeon",sans-serif;font-style:normal;color:#2a0f1d;animation:bob 2.6s ease-in-out infinite alternate}
+@keyframes bob{to{translate:0 -7px}}
 .wrap{max-width:1240px;margin:-56px auto 0;padding:0 max(5vw,16px) 48px;position:relative}
 .resume{background:var(--gold);color:#2a0f1d;border-radius:16px;padding:14px 18px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:16px;font-weight:500}
 .resume button{background:#2a0f1d;color:#fff}
@@ -253,7 +255,9 @@ try{saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&saved.cfg)cfg=
 if(cfg.title==='학교 축제 행운권 추첨')cfg.title='행운권 추첨';
 
 /* ---------- 설정 화면 ---------- */
-$('deco').innerHTML=[7,23,3,15,42,9,31,18,5,27,11,36].map((n,i)=>{const s=44+((i*37)%5)*10;return `<i style="left:${i*8.6}%;bottom:${(i*29)%50}px;width:${s}px;height:${s}px;background:${COLORS[i%COLORS.length]}">${n}</i>`}).join('');
+{let sd=11;const rr=()=>(sd=(sd*9301+49297)%233280)/233280;const N=46;
+$('deco').innerHTML=Array.from({length:N},(_,i)=>{const s=Math.round(36+rr()*58),row=i%3,n=1+Math.floor(rr()*200);
+  return {s,html:`<i style="left:${(i/(N-1))*100+(rr()*4-2)}%;top:calc((100% - ${s}px*var(--k) - 8px)*${((2-row)/2*.75+rr()*.25).toFixed(2)} + 8px);width:calc(${s}px*var(--k));height:calc(${s}px*var(--k));font-size:calc(${Math.round(s*.42)}px*var(--k));z-index:${100-s+row};background:${COLORS[Math.floor(rr()*COLORS.length)]};animation-delay:-${(rr()*2.6).toFixed(2)}s">${n}</i>`}}).map(o=>o.html).join('');}
 
 function seg(id,key){const el=$(id);const set=v=>{cfg[key]=v;[...el.children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));update()};el.addEventListener('click',e=>{const b=e.target.closest('button');if(b)set(b.dataset.v)});[...el.children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===cfg[key]))}
 
