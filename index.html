@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>행운권 추첨기</title>
-<meta name="claude:search" content="학교 축제용 행운권 추첨 웹앱. 참가자 번호 범위나 학번 목록을 넣고 등급 수와 등급별 인원, 추첨 방식을 정한 뒤 추첨한다. 번호가 적힌 공들이 화면을 돌아다니다가 추첨 버튼을 누르면 당첨 공이 등급별 방으로 날아 들어간 뒤 당첨 번호가 공개된다. 경품 추첨기, 빙고 추첨기, 럭키 드로우와 비슷하다.">
+<meta name="claude:search" content="학교 축제용 행운권 추첨 웹앱. 추첨 화면 배경에 폭죽이 터진다. 참가자 번호 범위나 학번 목록을 넣고 등급 수와 등급별 인원, 추첨 방식을 정한 뒤 추첨한다. 번호가 적힌 공들이 화면을 돌아다니다가 추첨 버튼을 누르면 당첨 공이 등급별 방으로 날아 들어간 뒤 당첨 번호가 공개된다. 경품 추첨기, 빙고 추첨기, 럭키 드로우와 비슷하다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -85,7 +85,7 @@ textarea{min-height:190px;resize:vertical;line-height:1.5}
       <section class="card">
         <h2>1. 참가자</h2>
         <label for="title">행사 제목</label>
-        <input type="text" id="title" value="학교 축제 행운권 추첨">
+        <input type="text" id="title" value="행운권 추첨">
         <label>입력 방식</label>
         <div class="seg" id="segMode">
           <button type="button" data-v="range">번호 범위</button>
@@ -154,14 +154,16 @@ textarea{min-height:190px;resize:vertical;line-height:1.5}
 <!-- ============ 추첨 화면 ============ -->
 <style>
 #draw,#draw h1,.modal h3,.modal h4{font-family:"Jua","Do Hyeon","Noto Sans KR",sans-serif}
-#draw{position:fixed;inset:0;background:var(--deep);color:#fff;display:grid;grid-template-rows:auto minmax(0,1fr);z-index:5}
+#fw{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.top,.body{position:relative;z-index:1}
+#draw{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 0%,#4a1238,var(--deep) 60%);color:#fff;display:grid;grid-template-rows:auto minmax(0,1fr);z-index:5}
 .top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:10px max(2vw,12px)}
 .top h1{font-size:clamp(24px,3.2vw,40px);flex:1 1 260px;color:#fff}
 .top .tb{background:rgba(255,255,255,.1);color:#fff;font-weight:500;padding:0 14px}
 .top .tb[aria-pressed=false]{opacity:.55}
 .body{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr);gap:12px;padding:0 max(2vw,12px) 12px;min-height:0}
 @media(max-width:860px){.body{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(260px,48vh) minmax(0,1fr)}}
-.stage{position:relative;border-radius:24px;background:radial-gradient(ellipse at 50% 35%,#5a1640,#2b0a1f 70%);box-shadow:inset 0 0 0 3px rgba(255,197,49,.35),inset 0 -30px 60px rgba(0,0,0,.35);overflow:hidden;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto}
+.stage{position:relative;border-radius:24px;background:radial-gradient(ellipse at 50% 35%,rgba(90,22,64,.5),rgba(43,10,31,.62) 75%);box-shadow:inset 0 0 0 3px rgba(255,197,49,.35),inset 0 -30px 60px rgba(0,0,0,.35);overflow:hidden;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto}
 canvas{width:100%;height:100%;display:block}
 .ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;padding:12px;background:rgba(0,0,0,.25)}
 #btnDraw{min-height:58px;padding:0 34px;font:400 28px "Jua";background:var(--gold);color:#2a0f1d;border-radius:18px;box-shadow:0 6px 0 #b88400}
@@ -207,6 +209,7 @@ canvas{width:100%;height:100%;display:block}
 .res p{margin:0;word-break:keep-all}
 </style>
 <div id="draw" hidden>
+  <canvas id="fw" aria-hidden="true"></canvas>
   <div class="top">
     <h1 id="drawTitle">행운권 추첨</h1>
     <button type="button" class="tb" id="tSound" aria-pressed="true">효과음</button>
@@ -242,11 +245,12 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const rnd=n=>{const a=new Uint32Array(1);const lim=Math.floor(4294967296/n)*n;let x;do{crypto.getRandomValues(a);x=a[0]}while(x>=lim);return x%n};
 
-let cfg={title:'학교 축제 행운권 추첨',mode:'range',from:1,to:200,exclude:'',list:'',
+let cfg={title:'행운권 추첨',mode:'range',from:1,to:200,exclude:'',list:'',
   grades:[{name:'1등',prize:'블루투스 스피커',count:1},{name:'2등',prize:'문화상품권 2만원',count:3},{name:'3등',prize:'편의점 상품권',count:5},{name:'4등',prize:'간식 꾸러미',count:10}],
   drawMode:'each',order:'low',speed:'normal',big:true,sound:true};
 let saved=null;
 try{saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&saved.cfg)cfg=Object.assign(cfg,saved.cfg)}catch(e){}
+if(cfg.title==='학교 축제 행운권 추첨')cfg.title='행운권 추첨';
 
 /* ---------- 설정 화면 ---------- */
 $('deco').innerHTML=[7,23,3,15,42,9,31,18,5,27,11,36].map((n,i)=>{const s=44+((i*37)%5)*10;return `<i style="left:${i*8.6}%;bottom:${(i*29)%50}px;width:${s}px;height:${s}px;background:${COLORS[i%COLORS.length]}">${n}</i>`}).join('');
@@ -347,7 +351,7 @@ function startDraw(prev){
   $('tSound').setAttribute('aria-pressed',cfg.sound);
   maxLen=entries.reduce((a,e)=>Math.max(a,e.m.length),2);
   renderRooms();
-  resize();makeBalls();
+  resize();fwResize();makeBalls();
   cancelAnimationFrame(raf);last=performance.now();raf=requestAnimationFrame(frame);
   saveResults();refreshCtrl();
 }
@@ -413,8 +417,25 @@ function resize(){
 const ro=new ResizeObserver(()=>{if(!$('draw').hidden)resize()});ro.observe(cv);
 const ro2=new ResizeObserver(()=>{if(!$('draw').hidden)fit()});ro2.observe($('rooms'));
 
+/* 배경 폭죽 */
+const fw=$('fw'),fx=fw.getContext('2d'),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let sparks=[],rockets=[],fwW=1,fwH=1,fwNext=0;
+function fwResize(){const d=Math.min(2,window.devicePixelRatio||1),b=fw.getBoundingClientRect();fwW=Math.max(1,b.width);fwH=Math.max(1,b.height);fw.width=fwW*d;fw.height=fwH*d;fx.setTransform(d,0,0,d,0,0)}
+window.addEventListener('resize',()=>{if(!$('draw').hidden)fwResize()});
+function launch(big){rockets.push({x:fwW*(.08+Math.random()*.84),y:fwH+10,ty:fwH*(.08+Math.random()*.38),v:fwH*(1.1+Math.random()*.5),c:COLORS[Math.floor(Math.random()*8)],big})}
+function boom(x,y,c,big){const n=big?110:60,sp=big?300:190,c2=COLORS[Math.floor(Math.random()*8)];for(let i=0;i<n;i++){const a=Math.PI*2*i/n+Math.random()*.1,v=sp*(.35+Math.random()*.65);sparks.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,d:.45+Math.random()*.35,c:i%3?c:c2})}}
+function celebrate(n){if(calm)return;for(let i=0;i<n;i++)setTimeout(()=>launch(true),i*180)}
+function fwStep(dt,t){
+  if(calm)return;
+  fx.globalCompositeOperation='destination-out';fx.fillStyle='rgba(0,0,0,.2)';fx.fillRect(0,0,fwW,fwH);fx.globalCompositeOperation='lighter';
+  if(t>fwNext){launch(false);fwNext=t+700+Math.random()*1300}
+  rockets=rockets.filter(k=>{k.y-=k.v*dt;k.v*=.985;fx.fillStyle=k.c;fx.globalAlpha=.9;fx.beginPath();fx.arc(k.x,k.y,2.2,0,7);fx.fill();if(k.y<=k.ty){boom(k.x,k.y,k.c,k.big);return false}return true});
+  sparks=sparks.filter(p=>{p.vx*=.975;p.vy=p.vy*.975+70*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=p.d*dt;if(p.l<=0)return false;fx.globalAlpha=Math.min(1,p.l*1.2);fx.fillStyle=p.c;fx.beginPath();fx.arc(p.x,p.y,1.8+p.l,0,7);fx.fill();return true});
+  fx.globalAlpha=1;fx.globalCompositeOperation='source-over';
+}
 function frame(t){
   const dt=Math.min(.05,(t-last)/1000);last=t;
+  fwStep(dt,t);
   const mul=1+shake*3.5;
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
   for(const b of balls){
@@ -446,7 +467,7 @@ function announce(text){const d=document.createElement('div');d.className='ann';
 function spotlight(ei,gi){return new Promise(res=>{
   const e=entries[ei],g=cfg.grades[gi];const d=document.createElement('div');d.className='spot';
   d.innerHTML=`<div class="g">${esc(g.name)} 당첨!</div><div class="m">${esc(e.m)}</div>${e.s?`<div class="s">${esc(e.s)}</div>`:''}${g.prize?`<div class="p">${esc(g.prize)}</div>`:''}`;
-  $('ov').replaceChildren(d);fanfare();let done=false;const end=()=>{if(done)return;done=true;d.remove();res()};
+  $('ov').replaceChildren(d);fanfare();celebrate(3);let done=false;const end=()=>{if(done)return;done=true;d.remove();res()};
   d.addEventListener('click',end);setTimeout(end,sp().spot);
 })}
 
@@ -504,7 +525,7 @@ async function drawAll(){
   const step=skip?0:Math.min(60,1500/all.length);
   for(const [gi,k,ei] of all){fillSlot(gi,k,ei);if(step)await sleep(step)}
   document.querySelectorAll('.room').forEach(r=>r.classList.remove('live'));
-  if(!skip){fanfare();const g0=cfg.grades[0];if(cfg.big&&g0.count<=3){await sleep(700);for(const ei of results[0])await spotlight(ei,0)}}
+  if(!skip){fanfare();celebrate(10);const g0=cfg.grades[0];if(cfg.big&&g0.count<=3){await sleep(700);for(const ei of results[0])await spotlight(ei,0)}}
 }
 async function openGrade(gi){
   const hid=results[gi].map((ei,k)=>[ei,k]).filter(([ei,k])=>$(`s${gi}_${k}`).classList.contains('in'));
@@ -517,7 +538,7 @@ async function openGrade(gi){
     fillSlot(gi,k,ei);
     if(!skip){tone(880+Math.random()*400,.15,'triangle',.08);if(big)await spotlight(ei,gi);else await sleep(step)}
   }
-  if(!skip&&!big)fanfare();
+  if(!skip&&!big){fanfare();celebrate(4)}
   $('room'+gi).classList.remove('live');
 }
 async function run(list){
@@ -525,7 +546,7 @@ async function run(list){
   if(list==='all')await drawAll();
   else for(const gi of list){await drawGrade(gi);await openGrade(gi)}
   saveResults();busy=false;skip=false;$('ov').replaceChildren();refreshCtrl();
-  if(nextGrade()===undefined){fanfare();const d=document.createElement('div');d.className='ann';d.style.animation='pop 2.6s ease both';d.textContent='추첨 완료!';$('ov').replaceChildren(d);setTimeout(()=>d.remove(),2600)}
+  if(nextGrade()===undefined){fanfare();celebrate(12);const d=document.createElement('div');d.className='ann';d.style.animation='pop 2.6s ease both';d.textContent='추첨 완료!';$('ov').replaceChildren(d);setTimeout(()=>d.remove(),2600)}
 }
 $('btnDraw').onclick=()=>{initAudio();if(cfg.drawMode==='all')run('all');else{const ng=nextGrade();if(ng!==undefined)run([ng])}};
 $('rooms').addEventListener('click',e=>{const b=e.target.closest('.rbtn');if(b&&!busy){initAudio();run([+b.dataset.g])}});
