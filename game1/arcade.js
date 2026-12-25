@@ -21,7 +21,7 @@ function face(g,x,y,s,look){circ(g,x,y,s,'#f2c39c');const h=look==='short'?'#202
 const J=(s,a,b)=>{const c=s.charCodeAt(s.length-1)-44032;return s+(c>=0&&c%28?a:b)};
 const ENG={};
 
-window.ENGS=ENG;
+window.ENGS=ENG;window.ARCH={pill,circ,poly,rr,face,mix,rnd,lim,sfx,quiz};
 window.playArc=function(n,cfg,color,exit){
   const el=document.createElement('section');el.className='arc';el.setAttribute('aria-label',cfg.name);
   el.innerHTML='<canvas></canvas><div class="ahud"><div class="abar"><span><b>0</b>점</span><span class="life"></span><button class="s"></button><button class="p">멈춤</button></div><div class="aq" aria-live="polite"></div></div><div class="apop"></div><div class="sheet" hidden></div>';

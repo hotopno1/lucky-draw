@@ -65,6 +65,8 @@ button.right{background:var(--ok);border-color:var(--ok);color:#fff}button.wrong
       <p>장애물을 피하며 정답 문으로 달려요. 헛소문 괴물이 쫓아와요!</p>
       <button id="start" style="text-align:center;font-size:19px">탐정 게임</button>
       <p>사건 세 개를 차근차근 풀고 단서 19개를 모아요.</p>
+      <button id="toTower" style="text-align:center;font-size:19px">방어 게임</button>
+      <p>문제를 맞혀 탑을 세우고 헛소문을 막아요. 가장 길게 하는 게임이에요.</p>
       <button id="toList" style="text-align:center">다른 차시 게임 보기</button>
     </div>
   </div>
@@ -198,7 +200,7 @@ function end(){
 }
 function render(){head();({a:caseA,b:caseB,c:caseC,end})[S.step]?.()}
 function go(s){S.step=s;S.i=0;S.note=null;if(s==='b'){S.queue=mix(CARDS.map((_,i)=>i));S.done=0;S.got=[[],[],[]]}render();if(s==='b')focus()}
-$('#start').onclick=()=>go('a');$('#toRun').onclick=()=>openRun();
+$('#start').onclick=()=>go('a');$('#toRun').onclick=()=>openRun();$('#toTower').onclick=()=>playArc('1d',TOWER1,'#17324a',()=>$('#toTower')?.focus());
 draw(0);
 const boot=d=>{if(d&&d.S&&d.S.step!=='home'){S=d.S;age=shown=d.age||0;render()}};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,age}));
@@ -208,6 +210,7 @@ hot?.ready?hot.ready(boot):boot(hot?.data);
 <script src="data.js"></script>
 <script src="run.js"></script>
 <script src="arcade.js"></script>
+<script src="tower.js"></script>
 <script src="think.js"></script>
 <script>window.STARTLIST=true</script>
 <script src="hub.js"></script>
