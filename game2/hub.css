@@ -48,3 +48,6 @@
 .thk .cards{position:sticky;top:0;z-index:1;background:var(--c);padding-block:8px;max-height:42vh;overflow:auto}
 
 .sec{display:flex;flex-wrap:wrap;gap:8px}.sec button{min-height:44px;padding:8px 14px;border-width:2px;font-size:15px}.sh{margin-top:22px;scroll-margin-top:12px}.les h3{font:400 23px/1.15 'Do Hyeon','Malgun Gothic',sans-serif;margin:0}.back,.how{margin:0}.back{background:var(--paper);border-radius:16px;padding:14px 18px}.back ul{margin:6px 0 0;padding-left:20px}.how{padding-left:20px}.go,.go:hover:not(:disabled){color:#fff}.score{font-size:clamp(56px,12vw,84px)}.src{font-size:15px}.say{min-height:56px;border-radius:14px;padding:12px 16px;background:var(--paper)}.say.good{background:var(--ok);color:#fff}.say.bad{background:#f3d9d2;color:#7c1f12}.opts{display:grid;gap:10px}.row{display:flex;flex-wrap:wrap;gap:10px}
+
+.lvb{display:grid;gap:7px}.lv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.lv button,#sheet .lv button{text-align:center;padding-inline:6px}.lvb .lv [aria-pressed=true],.lvb .lv [aria-pressed=true]:hover:not(:disabled){background:var(--ink);color:#fff}.lvd{min-height:3.1em;font-size:16px}.opts small{display:block;font-weight:400;font-size:14px;margin-top:2px}
+.thk .lvb{background:var(--sun);border-radius:18px;padding:14px 16px;color:var(--ink)}
