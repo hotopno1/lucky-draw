@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>중2 기술·가정 게임방</title>
+<meta name="description" content="중학교 2학년 1학기 기술·가정 51차시 학습 게임">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
+<style>
+/* 수업 슬라이드와 같은 색: 노랑 벽, 남색 글자, 청록 */
+:root{color-scheme:light;--sun:#ffc64a;--deep:#f3ae22;--ink:#17324a;--teal:#1b627c;--paper:#fffdf6;--red:#b8321f;--ok:#12664f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--sun);color:var(--ink);font:17px/1.55 'IBM Plex Sans KR','Malgun Gothic',sans-serif;word-break:keep-all;overflow-x:clip}
+h1,h2,.big{font-family:'Do Hyeon','Malgun Gothic',sans-serif;font-weight:400;line-height:1.12;margin:0}
+h1{font-size:clamp(40px,8vw,60px)}h2{font-size:clamp(27px,5vw,36px)}p{margin:0}
+button{font:600 17px/1.4 'IBM Plex Sans KR','Malgun Gothic',sans-serif;color:var(--ink);background:var(--paper);border:2.5px solid var(--ink);border-radius:14px;padding:11px 16px;min-height:50px;cursor:pointer;text-align:left}
+button:hover:not(:disabled){background:#e3f0f1}button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,h2:focus-visible{outline:4px solid var(--teal);outline-offset:3px}h2:focus{outline:0}
+.go{background:var(--ink);color:#fff;text-align:center;font-size:19px;padding-inline:28px}.go:hover:not(:disabled){background:var(--teal)}
+button.right{background:var(--ok);border-color:var(--ok);color:#fff}button.wrong{background:#f3d9d2;border-color:var(--red);color:var(--red)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="hub.css">
+</head>
+<body>
+<section id="hub"></section>
+<style>
+/* 달리기 게임: 화면 전체를 쓰는 복도 */
+#run{position:fixed;inset:0;z-index:5;background:#17324a;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#run canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#hud{position:absolute;inset:0 0 auto;max-width:640px;margin:auto;padding:10px 10px 0;display:grid;gap:7px;pointer-events:none}
+#hud .bar{display:flex;align-items:center;gap:8px;color:#fff;font-weight:600;font-size:16px;background:var(--ink);border-radius:14px;padding:5px 6px 5px 14px}
+#hud .bar b{font:400 27px/1 'Do Hyeon','Malgun Gothic',sans-serif}#hud .bar span{flex:1}
+#hud button{pointer-events:auto;min-height:44px;padding:6px 13px;font-size:15px;border-width:2px;text-align:center}
+#q{background:var(--paper);border-radius:14px;padding:9px 12px;text-align:center;font:400 clamp(21px,5.6vw,28px)/1.2 'Do Hyeon','Malgun Gothic',sans-serif}
+#q.good{background:var(--ok);color:#fff}#q.bad{background:var(--red);color:#fff}
+#chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#chips i{font-style:normal;font-weight:600;font-size:clamp(14px,4vw,17px);line-height:1.25;text-align:center;color:#fff;border-radius:11px;padding:8px 4px;border:3px solid transparent;display:grid;place-items:center;min-height:52px}
+#chips i:nth-child(1){background:#1b627c}#chips i:nth-child(2){background:#4a4f63}#chips i:nth-child(3){background:#a34a12}
+#chips i.on{border-color:#fff}
+#pop{position:absolute;left:0;right:0;top:41%;text-align:center;pointer-events:none;color:#fff;font:400 clamp(38px,11vw,68px)/1.05 'Do Hyeon','Malgun Gothic',sans-serif;-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;opacity:0}
+#pop.go1{animation:pop .95s}@keyframes pop{0%{opacity:0;transform:scale(.5)}18%{opacity:1;transform:scale(1.1)}70%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-26px)}}
+#jump{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);min-width:132px;text-align:center;font:400 25px/1 'Do Hyeon','Malgun Gothic',sans-serif}
+#sheet{position:absolute;inset:0;display:grid;place-items:center;overflow:auto;padding:16px;background:#17324ab8;touch-action:auto}
+#sheet>div{background:var(--sun);border-radius:22px;padding:22px 20px;width:min(100%,520px);display:grid;gap:13px}
+#sheet button{text-align:center}.pick{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pick button{text-align:center}.pick [aria-pressed=true]{background:var(--ink);color:#fff}
+.how{margin:0;padding-left:20px}
+@media(max-height:520px){#q{font-size:20px;padding:5px 10px}#chips i{min-height:36px;padding:3px}#jump{left:auto;right:14px;transform:none}}
+</style>
+<section id="run" hidden aria-label="달리기 게임">
+  <canvas id="cv"></canvas>
+  <div id="hud"><div class="bar"><span><b id="sc">0</b>점</span><b id="ag"></b><button id="snd" aria-pressed="true">소리 켬</button><button id="pz">멈춤</button></div>
+  <div id="q" aria-live="polite"></div><div id="chips"><i></i><i></i><i></i></div></div>
+  <div id="pop"></div><button id="jump">점프</button><div id="sheet" hidden></div>
+</section>
+<script src="data.js"></script><script src="arcade.js"></script><script src="think.js"></script><script src="run.js"></script><script src="hub.js"></script>
+</body>
+</html>
