@@ -48,4 +48,5 @@
 .thk .cards{position:sticky;top:0;z-index:1;background:var(--c);padding-block:8px;max-height:42vh;overflow:auto}
 .pair.q4{grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr))}.q4 .gc svg{aspect-ratio:3/1}.q4 .gc span{padding:10px 18px 13px;gap:2px}
 @media(min-width:760px){.list.q4{grid-template-columns:1fr 1fr}}
-.arc[aria-label="헛소문 방어전"] .apop{top:28%;font-size:clamp(30px,8vw,54px)}
+.pick.lv{grid-template-columns:repeat(3,minmax(0,1fr))}.pick.lv button{padding:9px 4px;color:var(--ink)}.pick.lv [aria-pressed=true]{color:#fff}.pick.lv small{display:block;font-weight:400;font-size:13px}.lvd{font-size:16px}
+.thk .row .go{color:var(--ink)}.opts small{display:block;font-weight:400;font-size:14px;margin-top:3px}

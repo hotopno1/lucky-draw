@@ -65,8 +65,6 @@ button.right{background:var(--ok);border-color:var(--ok);color:#fff}button.wrong
       <p>장애물을 피하며 정답 문으로 달려요. 헛소문 괴물이 쫓아와요!</p>
       <button id="start" style="text-align:center;font-size:19px">탐정 게임</button>
       <p>사건 세 개를 차근차근 풀고 단서 19개를 모아요.</p>
-      <button id="toTower" style="text-align:center;font-size:19px">방어 게임</button>
-      <p>문제를 맞혀 탑을 세우고 헛소문을 막아요. 가장 길게 하는 게임이에요.</p>
       <button id="toList" style="text-align:center">다른 차시 게임 보기</button>
     </div>
   </div>
@@ -102,6 +100,7 @@ button.right{background:var(--ok);border-color:var(--ok);color:#fff}button.wrong
   <div id="q" aria-live="polite"></div><div id="chips"><i></i><i></i><i></i></div></div>
   <div id="pop"></div><button id="jump">점프</button><div id="sheet" hidden></div>
 </section>
+<script src="level.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s),panel=$('#panel'),scene=$('#scene'),play=$('#play');
@@ -115,7 +114,7 @@ const WORRY=[
  {q:'목소리가 갈라져서 발표하기가 창피해.',a:['목소리가 변하는 때라 그래. 물을 자주 마시면 도움이 돼.','큰 소리를 자주 질러야 변성기가 빨리 끝난대.','목소리가 돌아올 때까지 아무하고도 말하지 마.'],w:'목소리가 굵어지는 것은 2차 성징이에요. 크게 소리 지르지 말고 물을 자주 마셔 성대를 돌봐요.',c:'#4a4f63'},
  {q:'친구들보다 너무 빨리 커서 자꾸 어깨를 움츠리게 돼.',a:['너는 먼저 크기 시작한 거야. 어깨를 펴도 괜찮아.','계속 구부리고 다녀. 그러면 조금 작아 보이잖아.','너만 이상하게 큰 거니까 사진 찍을 때는 빠져.'],w:'성장 급등이 먼저 온 거예요. 빠른 것도 늦은 것도 모두 개인차예요.',c:'#a34a12'}];
 const mix=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
-let S={step:'home',i:0,pts:0,miss:[],done:0,queue:[],got:[[],[],[]],first:true},age=0,shown=0,raf=0;
+let S={step:'home',i:0,pts:0,miss:[],done:0,queue:[],got:[[],[],[]],first:true,lv:1},age=0,shown=0,raf=0;
 
 // 그림: 키재기 벽과 두 학생. 1cm = 1.55
 function kid(x,cm,shirt,pants,long){
@@ -136,7 +135,7 @@ function at(a,v){const i=Math.min(4,Math.floor(v));return a[i]+(a[i+1]-a[i])*(v-
 function draw(v){
   let m='';for(let c=100;c<=180;c+=5){const y=300-c*1.55,b=c%10===0;m+=`<path d="M166 ${y}h${b?18:10}" stroke="#17324a" stroke-width="${b?2:1}"/>`+(b?`<text x="190" y="${y+4}" font-size="12" fill="#17324a">${c}</text>`:'')}
   const n=Math.round(v),ex=Math.abs(v-n)<.02,b=at(B,v),g=at(G,v);
-  const tag=(x,a,cm)=>`<g text-anchor="middle" fill="#17324a"><text x="${x}" y="${300-cm*1.55-10}" font-size="17" font-weight="600">${ex?a[n].toFixed(1)+' cm':''}</text>${ex&&n?`<text x="${x}" y="${300-cm*1.55-29}" font-size="13">1년 동안 +${(a[n]-a[n-1]).toFixed(1)}</text>`:''}</g>`;
+  const tag=(x,a,cm)=>`<g text-anchor="middle" fill="#17324a"><text x="${x}" y="${300-cm*1.55-10}" font-size="17" font-weight="600">${ex?a[n].toFixed(1)+' cm':''}</text>${ex&&n&&S.lv<2?`<text x="${x}" y="${300-cm*1.55-29}" font-size="13">1년 동안 +${(a[n]-a[n-1]).toFixed(1)}</text>`:''}</g>`;
   scene.innerHTML=`<svg viewBox="0 -22 360 358" role="img" aria-label="만 ${n+10}세, 여자 ${G[n]}cm, 남자 ${B[n]}cm" font-family="IBM Plex Sans KR,Malgun Gothic,sans-serif">
   <rect y="-22" width="360" height="322" rx="16" fill="#ffd982"/><path d="M0 214h360v86H0z" fill="#f7bd3d"/><path d="M0 214h360" stroke="#fff0c4" stroke-width="4"/>
   <path d="M0 300h360v20q0 16-16 16H16q-16 0-16-16z" fill="#b8742a"/><path d="M0 300h360" stroke="#8f5519" stroke-width="3"/>
@@ -154,12 +153,12 @@ function hit(ok,name){if(ok&&S.first)S.pts++;if(!ok&&S.first)S.miss.push(name);S
 function focus(){const h=panel.querySelector('h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}scrollTo(0,0)}
 // 고르기 문제: 맞힐 때까지 다시 고를 수 있음
 function ask(o){
-  S.first=true;
-  panel.innerHTML=`${o.top||''}<h2>${o.q}</h2>${o.mid||''}<div class="opts ${o.five?'five':''}">${o.a.map((x,k)=>`<button data-k="${k}">${x}</button>`).join('')}</div><p class="say" aria-live="polite">${o.hint||'하나를 골라 보세요.'}</p><button class="go" id="next" hidden>${o.next||'다음'}</button>${o.src?`<p class="src">${SRC}</p>`:''}`;
+  S.first=true;const keep=new Set(o.a.map((_,k)=>k));if(S.lv===0)mix(o.a.map((_,k)=>k).filter(k=>k!==o.ok)).slice(0,o.a.length>3?2:1).forEach(k=>keep.delete(k));
+  panel.innerHTML=`${o.top||''}<h2>${o.q}</h2>${o.mid||''}<div class="opts ${o.five?'five':''}">${o.a.map((x,k)=>keep.has(k)?`<button data-k="${k}">${x}</button>`:'').join('')}</div><p class="say" aria-live="polite">${o.hint||'하나를 골라 보세요.'}</p><button class="go" id="next" hidden>${o.next||'다음'}</button>${o.src?`<p class="src">${SRC}</p>`:''}`;
   const say=panel.querySelector('.say');
   panel.querySelector('.opts').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=+b.dataset.k,ok=k===o.ok;hit(ok,o.name);
-    b.className=ok?'right':'wrong';b.disabled=true;say.className='say '+(ok?'good':'bad');say.textContent=ok?o.yes:(o.no?o.no(k):'다시 생각해 봐요.');
-    if(ok){panel.querySelectorAll('.opts button').forEach(x=>x.disabled=true);$('#next').hidden=false;$('#next').focus()}};
+    b.className=ok?'right':'wrong';b.disabled=true;say.className='say '+(ok?'good':'bad');say.textContent=ok?o.yes:(S.lv===2?`아쉬워요. 정답: ${o.a[o.ok]}`:o.no?o.no(k):'다시 생각해 봐요.');
+    if(ok||S.lv===2){if(!ok)panel.querySelector(`.opts [data-k="${o.ok}"]`).className='right';panel.querySelectorAll('.opts button').forEach(x=>x.disabled=true);$('#next').hidden=false;$('#next').focus()}};
   $('#next').onclick=()=>{o.then()};
   focus();
 }
@@ -169,7 +168,7 @@ function caseA(){
   const grow=(a,k)=>`고른 때에는 ${(a[k+1]-a[k]).toFixed(1)} cm 자랐어요. 더 많이 자란 때가 있어요.`;
   const nx=()=>{S.i++;S.i<3?render():go('b')};
   if(S.i<2){const g=S.i===0,a=g?G:B;
-    ask({q:(g?'사건 1. 여자는':'그럼 남자는')+' 언제 가장 많이 자랐을까?',mid:slider(),a:SP,five:1,ok:g?0:2,name:g?'여자가 가장 많이 자란 때: 10→11세':'남자가 가장 많이 자란 때: 12→13세',hint:'‘1년 동안 +’ 숫자를 비교해 보세요.',yes:g?'맞아요! 1년 동안 6.7 cm나 자랐어요.':'맞아요! 7.2 cm 자랐어요. 여자보다 2년쯤 늦어요.',no:k=>grow(a,k),then:nx,src:1});
+    ask({q:(g?'사건 1. 여자는':'그럼 남자는')+' 언제 가장 많이 자랐을까?',mid:slider(),a:SP,five:1,ok:g?0:2,name:g?'여자가 가장 많이 자란 때: 10→11세':'남자가 가장 많이 자란 때: 12→13세',hint:S.lv===2?'나이를 움직여 키를 읽고, 1년 동안 자란 키를 직접 계산해 보세요.':'‘1년 동안 +’ 숫자를 비교해 보세요.',yes:g?'맞아요! 1년 동안 6.7 cm나 자랐어요.':'맞아요! 7.2 cm 자랐어요. 여자보다 2년쯤 늦어요.',no:k=>grow(a,k),then:nx,src:1});
     $('#age').oninput=e=>{e.target.setAttribute('aria-valuetext',`만 ${+e.target.value+10}세`);setAge(+e.target.value)};
   }else{const a=mix(['성장 급등','2차 성징','성장의 개인차']);
     ask({q:'키와 몸무게가 급격하게 늘어나는 현상은?',a,ok:a.indexOf('성장 급등'),name:'키와 몸무게가 급격하게 늘어나는 현상: 성장 급등',yes:'성장 급등! 여자는 10세 전후, 남자는 12세 전후에 시작해요.',next:'사건 2로',then:nx})}
@@ -183,7 +182,7 @@ function caseB(){
   panel.querySelector('.lock').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=+b.dataset.k,ok=k===c[1];S.queue.shift();
     S.first=!S.miss.includes(c[0]+': '+BIN[c[1]]);
     if(ok){hit(true);S.got[k].push(n);S.done++;S.note=['good',`맞아요. ‘${c[0]}’는 ${BIN[k]} 나타나요.`]}
-    else{hit(false,c[0]+': '+BIN[c[1]]);S.queue.push(n);S.note=['bad',`‘${c[0]}’는 ${BIN[c[1]]} 나타나요. 뒤에 한 번 더 나와요.`]}
+    else{hit(false,c[0]+': '+BIN[c[1]]);S.queue.push(n);S.note=['bad',S.lv===2?`‘${c[0]}’는 ${BIN[k]} 나타나는 변화가 아니에요. 뒤에 한 번 더 나와요.`:`‘${c[0]}’는 ${BIN[c[1]]} 나타나요. 뒤에 한 번 더 나와요.`]}
     head();S.queue.length?caseB():(caseB(),0);const f=panel.querySelector(`.lock [data-k="${k}"]`);if(f)f.focus({preventScroll:true})};
 }
 function caseC(){
@@ -192,15 +191,21 @@ function caseC(){
    q:'<span style="font-size:.75em">어떤 답장을 보낼까?</span>',a,ok:a.indexOf(w.a[0]),name:'고민 답장: '+w.a[0],hint:'사실에 맞고 마음도 살피는 답을 골라 보세요.',yes:w.w,no:()=>'이 답은 사실과 다르거나 친구를 속상하게 할 수 있어요.',next:S.i<2?'다음 고민':'결과 보기',then:()=>{S.i++;S.i<3?render():go('end')}});
 }
 function end(){
-  play.className='two';scene.hidden=false;shown=0;setAge(5);const p=S.pts;
+  play.className='two';scene.hidden=false;shown=0;setAge(5);const p=S.pts,win=S.lv<2||p>=15;if(win)LV.pass('1t',S.lv);
   panel.innerHTML=`<h2>${p>=17?'최고의 성장 탐정!':p>=12?'든든한 성장 탐정!':'성장 탐정 수습 완료!'}</h2><p class="big score">${p}<span style="font-size:.45em"> / 19 단서</span></p>
   ${S.miss.length?`<div class="back"><b>다시 볼 단서</b><ul>${S.miss.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:'<p>모든 문제를 한 번에 맞혔어요.</p>'}
-  <div class="back"><b>활동지 5번에 써 보세요</b><p>‘청소년기의 몸은 ______ 다. 왜냐하면…’</p></div><button class="go" id="again">처음부터 다시 하기</button>`;
-  $('#again').onclick=()=>{S={pts:0,miss:[],done:0,queue:[],got:[[],[],[]],first:true};shown=age=0;go('a')};focus();
+  <div class="back"><b>활동지 5번에 써 보세요</b><p>‘청소년기의 몸은 ______ 다. 왜냐하면…’</p></div>${win?'':'<p>어려움 단계는 단서 15개를 모으면 완료예요.</p>'}${LV.up(S.lv,win)}<button ${win&&S.lv<2?'style="text-align:center"':'class="go"'} id="again">다시 하기</button><button id="toHome" style="text-align:center">다른 게임 고르기</button>`;
+  if($('#up'))$('#up').onclick=()=>{LV.set('1t',S.lv+1);begin()};$('#toHome').onclick=()=>{location.hash==='#list'?dispatchEvent(new Event('hashchange')):location.hash='list'};
+  $('#again').onclick=begin;focus();
 }
 function render(){head();({a:caseA,b:caseB,c:caseC,end})[S.step]?.()}
 function go(s){S.step=s;S.i=0;S.note=null;if(s==='b'){S.queue=mix(CARDS.map((_,i)=>i));S.done=0;S.got=[[],[],[]]}render();if(s==='b')focus()}
-$('#start').onclick=()=>go('a');$('#toRun').onclick=()=>openRun();$('#toTower').onclick=()=>playArc('1d',TOWER1,'#17324a',()=>$('#toTower')?.focus());
+function begin(){S={pts:0,miss:[],done:0,queue:[],got:[[],[],[]],first:true,lv:LV.get('1t')};shown=age=0;go('a')}
+const HOME=panel.innerHTML;
+function pickLv(){panel.innerHTML=`<h2>성장 탐정</h2><p>사건 세 개를 풀고 단서 19개를 모아요. 난이도를 골라 보세요.</p>${LV.html('1t')}<button class="go" id="lvgo">수사 시작</button><button id="lvno" style="text-align:center">돌아가기</button>`;
+  LV.bind(panel,'1t',['보기가 줄어들고, 틀려도 다시 풀 수 있어요.','틀려도 다시 풀 수 있어요. 한 번에 맞히면 단서를 얻어요.','자란 키를 직접 계산하고, 기회는 한 번뿐이에요. 단서 15개가 목표예요.']);$('#lvgo').onclick=begin;$('#lvno').onclick=()=>{panel.innerHTML=HOME;home()};focus()}
+function home(){$('#start').onclick=pickLv;$('#toRun').onclick=()=>openRun();$('#toList').onclick=()=>{location.hash='list'}}
+home();window.openDetective=()=>{play.className='two';scene.hidden=false;S.step='home';S.pts=0;head();shown=age=0;draw(0);pickLv()};
 draw(0);
 const boot=d=>{if(d&&d.S&&d.S.step!=='home'){S=d.S;age=shown=d.age||0;render()}};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,age}));
@@ -210,7 +215,6 @@ hot?.ready?hot.ready(boot):boot(hot?.data);
 <script src="data.js"></script>
 <script src="run.js"></script>
 <script src="arcade.js"></script>
-<script src="tower.js"></script>
 <script src="think.js"></script>
 <script>window.STARTLIST=true</script>
 <script src="hub.js"></script>

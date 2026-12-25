@@ -27,7 +27,7 @@ const make=(n,c)=>({...ONEC,id:'-'+n,done:n,skin:c.skin,mon:c.mon,title:c.name,g
 const PAL=[['#ffc64a','#f3ae22','#c98338','#b8742a','#fff0c4'],['#3f8aa3','#2a748e','#5d6f86','#4e6078','#cfe9ef'],['#e2743a','#c95d26','#7a4a5e','#6a3d51','#ffd9b0']];
 const LW=2.3,ZP=6,EDGE=LW*1.5+.5,TALL=6.4,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const st=(k,v)=>{try{if(v===undefined)return localStorage.getItem('g1-'+k);localStorage.setItem('g1-'+k,v)}catch{return null}};
-let W=0,H=0,F=1,CH=5,HY=0,R=null,raf=0,last=0,look=st('run-look')||'long',slow=st('run-slow')==='1',sound=st('run-sound')!=='0';
+let W=0,H=0,F=1,CH=5,HY=0,R=null,raf=0,last=0,look=st('run-look')||'long',lv=1,sound=st('run-sound')!=='0';
 
 function size(){const d=Math.min(devicePixelRatio||1,2);W=box.clientWidth;H=box.clientHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);
   F=Math.min(W,H*.82)/(EDGE*2-.3)*ZP;HY=H*.35;CH=(H*(H<520?.9:.83)-HY)*ZP/F}
@@ -41,17 +41,17 @@ const sfx={star:()=>tone(1050,.09,'triangle',.06,1500),jump:()=>tone(300,.18,'tr
 const BASS=[110,110,165,110,131,131,196,147];
 
 function start(){try{ac??=new(window.AudioContext||webkitAudioContext)();ac.resume()}catch{}
-  R={pos:0,cam:0,lane:1,x:0,y:0,vy:0,t:0,list:C.deck(),i:-1,items:[],bits:[],score:0,combo:0,best:0,danger:0,dv:0,safe:0,dash:0,shake:0,right:0,total:0,miss:[],hold:0,stage:-1,falls:0,grow:0,run:true,over:false,squash:0};
+  R={pos:0,cam:0,lane:1,x:0,y:0,vy:0,t:0,list:lv===2?[...C.deck(),...C.deck()]:C.deck(),i:-1,items:[],bits:[],score:0,combo:0,best:0,danger:0,dv:0,safe:0,dash:0,shake:0,right:0,total:0,miss:[],hold:0,stage:-1,falls:0,grow:0,run:true,over:false,squash:0};
   R.n0=R.list.length;sheet.hidden=true;size();next(2.2);last=0;cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
-const speed=()=>(15+6*Math.min(1,R.i/R.n0))*(slow?.7:1)*(R.dash>0?1.4:1);
+const speed=()=>(15+6*Math.min(1,R.i/R.n0))*[.7,1,1.15][lv]*(R.dash>0?1.4:1);
 // 다음 문제와 그 앞의 장애물, 별을 깐다
 function next(extra=0){
   R.i++;const q=R.list[R.i];if(!q)return finish();
   if(q.st!==R.stage){R.stage=q.st;pop(C.stages[q.st]);extra+=1}
-  const v=speed()/(R.dash>0?1.4:1),T=(6.6-1.2*R.i/R.n0)*(slow?1:1)+extra,L=v*T+(R.dash>0?v*.8:0),z0=R.pos+ZP;
+  const v=speed()/(R.dash>0?1.4:1),T=(6.6-1.2*R.i/R.n0)*[1.3,1,.88][lv]+extra,L=v*T+(R.dash>0?v*.8:0),z0=R.pos+ZP;
   R.gate={k:'gate',z:z0+L,q};R.items.push(R.gate);
-  const rows=R.i<2?[.42,.68]:[.3,.5,.7];let free=1;
-  rows.forEach(f=>{const z=z0+L*f,l=mix([0,1,2]),n=R.i<1?1:R.i<5?1+(Math.random()<.5):2;
+  const rows=lv===2&&R.i>3?[.24,.42,.58,.74]:R.i<2||lv===0?[.42,.68]:[.3,.5,.7];let free=1;
+  rows.forEach(f=>{const z=z0+L*f,l=mix([0,1,2]),n=R.i<1||(lv===0&&R.i<8)?1:R.i<5?1+(Math.random()<.5):2;
     l.slice(0,n).forEach((x,j)=>R.items.push({k:Math.random()<.5?'low':'tall',v:Math.floor(Math.random()*2),l:x,z,vx:0}));
     // 별은 비어 있거나 뛰어넘을 수 있는 길에 놓는다
     free=l[2];for(let j=-2;j<=2;j++)R.items.push({k:'star',l:free,z:z+j*1.9,y:.9})});
@@ -61,7 +61,7 @@ function show(q){$('#q').className='';$('#q').textContent=(!C.id&&q.st===1?'누�
 const chip=()=>document.querySelectorAll('#chips i').forEach((e,k)=>e.classList.toggle('on',k===R.lane));
 function pop(t){const p=$('#pop');p.textContent=t;p.classList.remove('go1');void p.offsetWidth;p.classList.add('go1')}
 function burst(x,y,z,c,n){for(let i=0;i<n;i++)R.bits.push({x,y,z,vx:(Math.random()-.5)*9,vy:Math.random()*8+2,vz:Math.random()*7,c:c[i%c.length],t:.9})}
-function hurt(){R.combo=0;R.danger++;R.safe=1.3;R.shake=calm?0:.4;R.dash=0;if(R.danger>=3)caught()}
+function hurt(){R.combo=0;R.danger++;R.safe=1.3;R.shake=calm?0:.4;R.dash=0;if(R.danger>=(lv===0?4:3))caught()}
 
 function pass(e){const q=e.q,ok=R.lane===q.ok,box=$('#q');R.total+=q.again?0:1;
   if(ok){R.combo++;R.best=Math.max(R.best,R.combo);if(!q.again)R.right++;R.score+=100+20*Math.min(5,R.combo-1);R.danger=Math.max(0,R.danger-1);R.grow=Math.min(1,(R.i+1)/R.n0);R.squash=.5;
@@ -175,22 +175,22 @@ function monster(){const a=R.dv;if(a<.05)return;const h=H*(.05+.06*a),y=H-h,t=R.
 
 function paper(h){sheet.innerHTML='<div>'+h+'</div>';sheet.hidden=false;$('#jump').hidden=true;const t=sheet.querySelector('h2');t.tabIndex=-1;t.focus({preventScroll:true});sheet.scrollTop=0}
 function resume(){sheet.hidden=true;$('#jump').hidden=false;R.run=true;last=0;cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
+const rb=l=>'run-best'+C.id+(l===1?'':'-'+l);
 function intro(){box.hidden=false;R={pos:0,cam:0,lane:1,x:0,y:0,t:0,items:[],bits:[],dv:0,danger:0,safe:0,dash:0,shake:0,squash:0,grow:0,stage:0,run:false,over:true};size();draw();$('#hud').hidden=true;
-  const best=+st('run-best'+C.id)||0;
   paper(`<h2>${C.title}</h2><ul class="how"><li><b>옆으로 이동:</b> 화면 왼쪽·오른쪽 누르기, 밀기 또는 ← →</li><li><b>점프:</b> 점프 단추, 위로 밀기 또는 ↑</li><li>${C.how||'정답이 적힌 문으로 달려 들어가요.'+(C.grow?' 키가 자라요!':'')}</li><li>세 번 이어 맞히면 ‘${C.boost.replace('!','')}’ 힘으로 다 뚫고 달려요. ${C.mon}에게 잡히지 마세요!</li></ul>
-  <div class="pick" id="lk"><button data-v="long">긴 머리</button><button data-v="short">짧은 머리</button></div><div class="pick" id="sp"><button data-v="0">보통 빠르기</button><button data-v="1">천천히</button></div>
-  ${best?`<p>이 기기의 최고 점수: ${best}점</p>`:''}<button class="go" id="r1">달리기 시작</button><button id="r0">${C.id?'돌아가기':'처음 화면으로'}</button>`);
-  const mark=()=>{sheet.querySelectorAll('#lk button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===look));sheet.querySelectorAll('#sp button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.v==='1')===slow));draw()};mark();
-  $('#lk').onclick=e=>{const v=e.target.dataset.v;if(v){look=v;st('run-look',v);mark()}};$('#sp').onclick=e=>{const v=e.target.dataset.v;if(v){slow=v==='1';st('run-slow',v);mark()}};
+  <div class="pick" id="lk"><button data-v="long">긴 머리</button><button data-v="short">짧은 머리</button></div>${LV.html((C.done||1)+'a')}<button class="go" id="r1">달리기 시작</button><button id="r0">${C.id?'돌아가기':'처음 화면으로'}</button>`);
+  const mark=()=>{sheet.querySelectorAll('#lk button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===look));draw()};mark();
+  LV.bind(sheet,(C.done||1)+'a',[0,1,2].map(k=>['느리게 달리고 장애물이 적어요. 네 번 부딪혀야 잡혀요.','기본 빠르기예요. 세 번 부딪히면 잡혀요.','더 빠르고 장애물이 많아요. 문제도 두 배로 나와요.'][k]+(+st(rb(k))?` 최고 점수 ${st(rb(k))}점`:'')),v=>lv=v);
+  $('#lk').onclick=e=>{const v=e.target.dataset.v;if(v){look=v;st('run-look',v);mark()}};
   $('#r1').onclick=()=>{$('#hud').hidden=false;$('#jump').hidden=false;$('#chips').style.visibility='';start()};$('#r0').onclick=leave}
 function leave(){R&&(R.run=false);cancelAnimationFrame(raf);box.hidden=true;C.exit?C.exit():$('#toRun')?.focus()}
 function caught(){R.run=false;R.falls++;const q=R.gate.done?R.gate.q:null;
   paper(`<h2>${C.mon}에게 잡혔어요!</h2>${q?`<div class="back"><b>기억해요</b><p>${!C.id&&q.st===1?`‘${q.q}’는 ${q.a[q.ok]} 나타나요.`:`${q.q} ${q.a[q.ok]}`}</p></div>`:'<p>장애물은 옆으로 피하거나, 낮으면 뛰어넘어요.</p>'}<button class="go" id="r1">이어서 달리기</button><button id="r0">그만하기</button>`);
   $('#r1').onclick=()=>{R.danger=0;R.dv=0;R.safe=2;R.over=false;R.items=R.items.filter(e=>e.k==='gate'||e.z-R.pos>ZP+14);if(R.gate.done)next(1);resume()};$('#r0').onclick=intro}
-function finish(){R.run=false;R.over=true;const old=+st('run-best'+C.id)||0;if(R.score>old)st('run-best'+C.id,R.score);sfx.ok();st('done-'+(C.done||1)+'a','1');
+function finish(){R.run=false;R.over=true;const bk=rb(lv),old=+st(bk)||0;if(R.score>old)st(bk,R.score);sfx.ok();LV.pass((C.done||1)+'a',lv);
   paper(`<h2>${R.score>old&&old?'최고 기록!':C.goal}</h2><p class="big score">${R.score}<span style="font-size:.45em">점</span></p><p>${R.total}문제 가운데 ${R.right}개를 한 번에 맞혔고, 가장 길게 ${R.best}번 이어 맞혔어요.</p>
-  ${R.miss.length?`<div class="back"><b>다시 볼 내용</b><ul>${R.miss.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:''}<p>${C.note}</p><button class="go" id="r1">다시 달리기</button><button id="r0">${C.id?'돌아가기':'처음 화면으로'}</button>`);
-  $('#r1').onclick=intro;$('#r0').onclick=leave}
+  ${R.miss.length?`<div class="back"><b>다시 볼 내용</b><ul>${R.miss.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:''}<p>${C.note}</p>${LV.up(lv)}<button ${lv<2?'':'class="go"'} id="r1">다시 달리기</button><button id="r0">${C.id?'돌아가기':'처음 화면으로'}</button>`);
+  if(lv<2)$('#up').onclick=()=>{LV.set((C.done||1)+'a',++lv);$('#jump').hidden=false;start()};$('#r1').onclick=intro;$('#r0').onclick=leave}
 function pause(){if(!R||!R.run)return;R.run=false;paper('<h2>잠깐 멈췄어요</h2><button class="go" id="r1">이어서 달리기</button><button id="r0">그만하기</button>');$('#r1').onclick=resume;$('#r0').onclick=intro}
 const move=d=>{if(!R?.run)return;const l=Math.max(0,Math.min(2,R.lane+d));if(l!==R.lane){R.lane=l;chip();sfx.move()}},jump=()=>{if(R?.run&&R.y<=0){R.vy=11.5;R.y=.01;sfx.jump()}};
 let pt=null;
