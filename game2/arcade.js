@@ -1,6 +1,6 @@
 // 난이도: 게임마다 쉬움(0)·보통(1)·어려움(2)을 따로 기억한다
 window.LV={N:['쉬움','보통','어려움'],
- st(k,v){try{if(v===undefined)return localStorage.getItem('g3-'+k);localStorage.setItem('g3-'+k,v)}catch{return null}},
+ mem:{},st(k,v){try{if(v===undefined)return localStorage.getItem('g3-'+k)??this.mem[k]??null;localStorage.setItem('g3-'+k,v)}catch{if(v===undefined)return this.mem[k]??null;this.mem[k]=String(v)}},
  get(id){const v=this.st('lv-'+id);return v===null||v===undefined?1:+v},
  best:(b,l)=>b+(l===1?'':'-'+l),
  done(id,l){this.st('done-'+id,'1');if(l+1>(+this.st('dl-'+id)||0))this.st('dl-'+id,l+1)},
